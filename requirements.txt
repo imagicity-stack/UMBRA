@@ -1,0 +1,10 @@
+numpy
+opencv-python-headless
+mediapipe
+sounddevice
+vosk
+flask
+cryptography
+pillow
+requests
+# On a Raspberry Pi, also:  sudo apt install libportaudio2 python3-picamera2 python3-gpiozero

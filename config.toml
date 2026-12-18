@@ -1,0 +1,81 @@
+# Umbra configuration
+# Edit this file, then run:  python -m umbra.main            (real camera + mic)
+#                       or:  python -m umbra.main --simulate (no hardware, for rehearsal)
+
+[device]
+name = "Umbra Unit 01"
+location = "TEHS Main Block, Ground Floor Corridor"
+
+[memory]
+# Rolling memory held in RAM only. Never written to disk unless an alert seals it.
+minutes = 10
+video_fps = 8            # frames per second kept in memory
+video_width = 640        # frames are resized to this width before storing
+jpeg_quality = 70
+audio_rate = 16000
+
+[vision]
+enabled = true
+camera = "usb"           # "usb" for a USB webcam, "picamera" for the Raspberry Pi camera module
+camera_index = 0
+model = "models/pose_landmarker_lite.task"
+max_people = 4
+# Rectangles where people are ignored, e.g. a TV screen. Values are 0 to 1: [x1, y1, x2, y2]
+exclude_zones = []
+# Movement thresholds, measured in torso-lengths per second
+strike_speed = 3.0       # a wrist moving this fast near another person counts as a strike
+rush_speed = 1.4         # two people closing distance this fast counts as a rush or push
+fall_drop = 0.9          # hips dropping this far (torso-lengths) within 1 second, body near horizontal
+
+[sound]
+enabled = true
+model = "models/yamnet.tflite"
+threshold = 0.30
+danger_classes = [
+  "Screaming", "Shout", "Yell", "Bellow", "Children shouting",
+  "Crying, sobbing", "Wail, moan", "Whimper", "Groan",
+  "Slap, smack", "Smash, crash", "Shatter", "Glass", "Breaking", "Thump, thud",
+]
+
+[words]
+enabled = true
+model_dir = "models/vosk-model-small-hi-0.22"
+# Distress words to listen for. The Hindi model writes in Devanagari.
+words = ["बचाओ", "बचा लो", "छोड़ो", "छोड़ दो", "मत मारो", "हेल्प", "मदद"]
+
+[fusion]
+window_s = 5             # two different signals within this window = Alert
+sustained_s = 15         # aggression lasting this long = Emergency
+watch_hold_s = 30        # a single signal keeps the Watch level for this long
+cooldown_s = 60          # quiet time needed before a closed incident lets a new one open
+
+[alerts]
+# Telegram token and chat ids are SECRETS: put them in a .env file (copy .env.example), never here.
+# Create a bot with @BotFather on Telegram. Get chat ids by messaging the bot, then opening
+# https://api.telegram.org/bot<TOKEN>/getUpdates
+telegram_token = ""
+responder_chat_id = ""
+second_chat_id = ""
+escalate_after_s = 60
+replay_seconds = 30
+followup_seconds = 60    # also seal what happens in the minute after the alert
+buzzer_gpio = -1         # GPIO pin for a buzzer on the Pi, -1 to disable
+
+[vault]
+dir = "vault"
+public_key = "keys/vault_public.pem"
+retention_days = 30
+
+[log]
+path = "logs/access.log"
+
+[tamper]
+dark_threshold = 18      # average brightness below this = camera covered
+flat_threshold = 7       # almost no detail in the image = camera covered
+seconds = 3
+mic_silence_seconds = 15
+
+[dashboard]
+host = "0.0.0.0"
+port = 8080
+responder_controls = true   # show Acknowledge and False alarm buttons on the dashboard
